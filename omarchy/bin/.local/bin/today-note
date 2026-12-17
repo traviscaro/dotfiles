@@ -6,5 +6,11 @@ address=$(hyprctl clients -j | jq -r --arg t "$(date +%F).md" 'first(.[] | selec
 if [[ -n $address ]]; then
   hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
 else
+  # Get changes from other computers first, but don't wait more than 5 seconds.
+  "$HOME/Projects/notebook/sync.sh" >/dev/null 2>&1 &
+  for _ in {1..50}; do
+    kill -0 $! 2>/dev/null || break
+    sleep 0.1
+  done
   exec uwsm-app -- omawrite "$note"
 fi
