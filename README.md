@@ -32,7 +32,7 @@ git clone https://github.com/traviscaro/dotfiles.git ~/Projects/dotfiles
 
 Omarchy already ships LazyVim, tmux, bash + starship, and a great git config, so none of those are overridden. Only what I've changed from stock lives in `omarchy/`. To keep a new tweak, move the file into the matching package and re-run `link.sh`.
 
-Workspace sets open a group of apps in a fixed layout: `Super+D` daily, `Super+Shift+D` work, `Super+Alt+D` to pick any. Each one is a file in `omarchy/workspace-sets/`; `daily.toml` explains the settings. They rely on Hyprland, so they don't carry over to macOS or Windows.
+Workspace sets open a group of apps in a fixed layout: `Super+Alt+W` to pick one, and daily opens at login. Each one is a file in `omarchy/workspace-sets/`; `daily.toml` explains the settings. They rely on Hyprland, so they don't carry over to macOS or Windows.
 
 Not tracked, because it differs per machine: `~/.config/hypr/monitors.lua`.
 
