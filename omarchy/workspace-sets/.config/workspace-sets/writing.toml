@@ -1,0 +1,26 @@
+# Writing set: a wide blank draft, Claude, browser.
+# Run with: workspace-set writing   (or pick it with Super+Alt+D)
+# See daily.toml for what each setting means.
+workspace = 7
+
+[[column]]
+width = 46
+[[column.app]]
+name = "Draft"
+class = '^omawrite$'
+launch = ["uwsm-app", "--", "omawrite"]
+
+[[column]]
+width = 29
+[[column.app]]
+name = "Claude"
+class = '^com\.anthropic\.Claude$'
+launch = ["uwsm-app", "--", "claude-desktop"]
+launch_new = ["uwsm-app", "--", "claude-desktop", "claude://code/new?window=new"]
+
+[[column]]
+width = 25
+[[column.app]]
+name = "Firefox"
+class = '^firefox$'
+launch = ["uwsm-app", "--", "firefox", "--new-window"]

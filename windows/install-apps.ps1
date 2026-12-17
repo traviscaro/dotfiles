@@ -7,6 +7,7 @@ winget install Spotify.Spotify
 winget install Discord.Discord
 winget install Valve.Steam
 winget install Git.Git
+winget install GitHub.cli
 winget install EpicGames.EpicGamesLauncher
 winget install ElectronicArts.EADesktop # Failed... bad package.
 winget install Streamlabs.Streamlabs

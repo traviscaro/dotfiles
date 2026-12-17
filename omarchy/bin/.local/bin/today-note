@@ -1,0 +1,10 @@
+#!/bin/bash
+# Open today's daily note from the notebook repo in Omawrite, or focus it if it's
+# already open. The file is created when you first write something.
+note="$HOME/Projects/notebook/Daily Notes/$(date +%F).md"
+address=$(hyprctl clients -j | jq -r --arg t "$(date +%F).md" 'first(.[] | select(.class == "omawrite" and (.title | startswith($t))) | .address) // empty')
+if [[ -n $address ]]; then
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
+else
+  exec uwsm-app -- omawrite "$note"
+fi

@@ -1,0 +1,8 @@
+alias ..="cd .."
+alias la="ls -a"
+alias dot-edit="nvim $HOME/.dotfiles"
+alias dot-link="$HOME/.dotfiles/link.sh"
+alias dot-status="git -C $HOME/.dotfiles status"
+alias dot-add="git -C $HOME/.dotfiles add"
+alias dot-commit="git -C $HOME/.dotfiles commit"
+alias dot-push="git -C $HOME/.dotfiles push"

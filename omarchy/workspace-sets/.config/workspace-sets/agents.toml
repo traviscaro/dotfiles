@@ -1,0 +1,35 @@
+# Agents set: four Claude Code sessions, each in its own folder.
+# Run with: workspace-set agents   (or pick it with Super+Alt+D)
+# To change a folder, edit its dir. Each app needs its own --app-id, matching
+# its class, so every session keeps its place.
+workspace = 8
+
+[[column]]
+width = 50
+[[column.app]]
+name = "Dotfiles"
+class = '^org\.omarchy\.claude\.dotfiles$'
+launch = ["omarchy-agent", "--agent", "claude", "--app-id=org.omarchy.claude.dotfiles"]
+dir = "~/Projects/dotfiles"
+height = 50
+[[column.app]]
+name = "Notes"
+class = '^org\.omarchy\.claude\.notes$'
+launch = ["omarchy-agent", "--agent", "claude", "--app-id=org.omarchy.claude.notes"]
+dir = "~/Projects/notebook"
+height = 50
+
+[[column]]
+width = 50
+[[column.app]]
+name = "Monolab"
+class = '^org\.omarchy\.claude\.monolab$'
+launch = ["omarchy-agent", "--agent", "claude", "--app-id=org.omarchy.claude.monolab"]
+dir = "~/Projects/monolab"
+height = 50
+[[column.app]]
+name = "Projects"
+class = '^org\.omarchy\.claude\.projects$'
+launch = ["omarchy-agent", "--agent", "claude", "--app-id=org.omarchy.claude.projects"]
+dir = "~/Projects"
+height = 50

@@ -1,0 +1,18 @@
+# Money set: Copilot Money and Amazon orders.
+# Run with: workspace-set money   (or pick it with Super+Alt+D)
+# See daily.toml for what each setting means.
+workspace = 6
+
+[[column]]
+width = 55
+[[column.app]]
+name = "Copilot Money"
+class = '^chrome-app\.copilot\.money__'
+launch = ["omarchy-launch-webapp", "https://app.copilot.money"]
+
+[[column]]
+width = 45
+[[column.app]]
+name = "Amazon orders"
+class = '^chrome-www\.amazon\.com__'
+launch = ["omarchy-launch-webapp", "https://www.amazon.com/gp/css/order-history"]

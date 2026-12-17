@@ -1,0 +1,32 @@
+# Work set: Claude, Firefox, Claude Code above a terminal.
+# Run with: workspace-set work   (Super+Shift+D)
+# See daily.toml for what each setting means.
+workspace = 3
+
+[[column]]
+width = 35
+[[column.app]]
+name = "Claude"
+class = '^com\.anthropic\.Claude$'
+launch = ["uwsm-app", "--", "claude-desktop"]
+launch_new = ["uwsm-app", "--", "claude-desktop", "claude://code/new?window=new"]
+
+[[column]]
+width = 40
+[[column.app]]
+name = "Firefox"
+class = '^firefox$'
+launch = ["uwsm-app", "--", "firefox", "--new-window"]
+
+[[column]]
+width = 25
+[[column.app]]
+name = "Claude Code"
+class = '^org\.omarchy\.claude$'
+launch = ["omarchy-agent", "--agent", "claude", "--app-id=org.omarchy.claude"]
+height = 60
+[[column.app]]
+name = "Terminal"
+class = '^foot$'
+launch = ["omarchy-launch-terminal"]
+height = 40

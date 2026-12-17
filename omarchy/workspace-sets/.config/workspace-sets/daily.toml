@@ -1,0 +1,40 @@
+# Daily set: email, calendar, to-do list, notes.
+# Run with: workspace-set daily   (Super+D, and at login)
+#
+# Columns go left to right, apps in a column go top to bottom.
+# width / height are relative shares. class / title are regexes used to find a
+# window that is already open; list yours with: hyprctl clients
+# launch_new is used instead of launch when the app is already running.
+# shared = true keeps a single window that moves between sets.
+workspace = 2
+
+[[column]]
+width = 28
+[[column.app]]
+name = "Gmail"
+class = '^chrome-mail\.google\.com__'
+launch = ["omarchy-launch-webapp", "https://mail.google.com"]
+
+[[column]]
+width = 44
+[[column.app]]
+name = "Google Calendar"
+class = '^chrome-calendar\.google\.com__'
+launch = ["omarchy-launch-webapp", "https://calendar.google.com"]
+
+[[column]]
+width = 28
+[[column.app]]
+name = "TickTick"
+class = '^chrome-ticktick\.com__'
+launch = ["omarchy-launch-webapp", "https://ticktick.com"]
+height = 50
+[[column.app]]
+name = "Today's note"
+class = '^omawrite$'
+# Today's note; %Y-%m-%d is filled in with the date.
+title = '^%Y-%m-%d\.md'
+launch = ["today-note"]
+# One window only: two editors on the same file could overwrite each other.
+shared = true
+height = 50

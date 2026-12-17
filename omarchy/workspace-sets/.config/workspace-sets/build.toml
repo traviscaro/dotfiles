@@ -1,0 +1,33 @@
+# Build set: editor, Claude Code above a terminal, app preview.
+# Run with: workspace-set build   (or pick it with Super+Alt+D)
+# See daily.toml for what each setting means.
+workspace = 5
+# Folder the editor, Claude Code and terminal open in.
+dir = "~/Projects"
+
+[[column]]
+width = 40
+[[column.app]]
+name = "Neovim"
+class = '^org\.omarchy\.nvim$'
+launch = ["omarchy-launch-tui", "nvim", "."]
+
+[[column]]
+width = 30
+[[column.app]]
+name = "Claude Code"
+class = '^org\.omarchy\.claude$'
+launch = ["omarchy-agent", "--agent", "claude", "--app-id=org.omarchy.claude"]
+height = 60
+[[column.app]]
+name = "Terminal"
+class = '^foot$'
+launch = ["sh", "-c", "omarchy-launch-terminal --dir=\"$PWD\""]
+height = 40
+
+[[column]]
+width = 30
+[[column.app]]
+name = "App preview"
+class = '^firefox$'
+launch = ["uwsm-app", "--", "firefox", "--new-window", "http://localhost:3000"]

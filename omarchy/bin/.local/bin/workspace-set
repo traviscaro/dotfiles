@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Open a predefined set of apps on a workspace and tile them in a fixed layout.
+
+Usage: workspace-set NAME     reads ~/.config/workspace-sets/NAME.toml
+       workspace-set --menu   pick a set from a pop-up menu
+
+Each set has its own windows, marked with a tag, so two sets can both have a
+Firefox. A set also takes in a matching window already on its workspace; anything
+else it needs is opened new. An app with `shared = true` has one window that
+moves to whichever set was run last. Other tiled windows on the workspace are
+moved to an empty one, never closed.
+"""
+import fcntl, json, os, re, subprocess, sys, time, tomllib
+from pathlib import Path
+
+SETS = Path.home() / ".config/workspace-sets"
+STAGING = "special:workspace-set"
+TAG = "workspace-set-"
+TIMEOUT = 30
+
+
+def query(what):
+    return json.loads(subprocess.check_output(["hyprctl", what, "-j"]))
+
+
+def dispatch(lua):
+    out = subprocess.run(["hyprctl", "dispatch", lua], capture_output=True, text=True)
+    if out.stdout.strip() != "ok":
+        print(f"{lua}: {out.stdout.strip()} {out.stderr.strip()}", file=sys.stderr)
+
+
+def notify(message):
+    print(message, file=sys.stderr)
+    subprocess.run(["notify-send", "Workspace set", message], check=False)
+
+
+def focus(address):
+    dispatch(f'hl.dsp.focus({{ window = "address:{address}" }})')
+
+
+def move(address, workspace, follow):
+    dispatch(f'hl.dsp.window.move({{ window = "address:{address}", '
+             f'workspace = "{workspace}", follow = {str(follow).lower()} }})')
+
+
+def tags(client):
+    return {tag.rstrip("*") for tag in client["tags"]}
+
+
+def locate(apps, tag, target):
+    """Windows this set can use without opening anything, by app index."""
+    clients, found = query("clients"), {}
+    for i, app in enumerate(apps):
+        matching = [c for c in clients if c["address"] not in found.values() and matches(app, c)]
+        mine = [c for c in matching if tag in tags(c)]
+        loose = [c for c in matching if c["workspace"]["name"] == str(target)
+                 and not any(t.startswith(TAG) for t in tags(c))]
+        pick = mine or loose or (matching if app.get("shared") else [])
+        if pick:
+            found[i] = pick[0]["address"]
+    return found
+
+
+def matches(app, client):
+    return (re.search(app["class"], client["class"])
+            and re.search(time.strftime(app.get("title", "")), client["title"]))
+
+
+def folder(app, config):
+    path = Path(app.get("dir", config.get("dir", "~"))).expanduser()
+    return path if path.is_dir() else Path.home()
+
+
+def open_missing(apps, found, config):
+    """Launch the apps not in `found` and add their new windows to it."""
+    before = query("clients")
+    old = {c["address"] for c in before}
+    for i, app in enumerate(apps):
+        if i not in found:
+            running = any(re.search(app["class"], c["class"]) for c in before)
+            command = app.get("launch_new", app["launch"]) if running else app["launch"]
+            subprocess.Popen(command, start_new_session=True, cwd=folder(app, config),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    deadline = time.monotonic() + config.get("timeout", TIMEOUT)
+    while len(found) < len(apps) and time.monotonic() < deadline:
+        time.sleep(0.2)
+        for c in query("clients"):
+            if c["address"] in old or c["address"] in found.values():
+                continue
+            for i, app in enumerate(apps):
+                if i not in found and matches(app, c):
+                    found[i] = c["address"]
+                    break
+
+
+def menu():
+    """Let the user pick a set; None if they back out."""
+    labels = {}
+    for path in sorted(SETS.glob("*.toml")):
+        config = tomllib.loads(path.read_text())
+        names = ", ".join(app["name"] for column in config["column"] for app in column["app"])
+        labels[f"{path.stem.capitalize()}\t{names}"] = path.stem
+    picked = subprocess.run(["omarchy-menu-select", "Workspace set", *(f"󰕰\t{label}" for label in labels), "--", "--width", "640"],
+                            capture_output=True, text=True).stdout.strip()
+    return labels.get(picked)
+
+
+def split(first, second, direction, share, workspace):
+    """Put `second` beside `first`, leaving `first` this share of the space."""
+    focus(first)
+    dispatch(f'hl.dsp.layout("preselect {direction}")')
+    move(second, workspace, True)
+    focus(first)
+    dispatch(f'hl.dsp.layout("splitratio {2 * share:.4f} exact")')
+
+
+def main():
+    if len(sys.argv) != 2:
+        names = ", ".join(sorted(p.stem for p in SETS.glob("*.toml")))
+        sys.exit(f"Usage: workspace-set NAME | --menu\nSets: {names}")
+    name = menu() if sys.argv[1] == "--menu" else sys.argv[1]
+    if not name:
+        return
+    path = SETS / f"{name}.toml"
+    if not path.is_file():
+        sys.exit(f"No such set: {path}")
+    config = tomllib.loads(path.read_text())
+
+    # A second press while the first is still arranging does nothing.
+    lock = open(Path(os.environ["XDG_RUNTIME_DIR"]) / "workspace-set.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return
+
+    target = config["workspace"]
+    columns = config["column"]
+    apps = [app for column in columns for app in column["app"]]
+
+    dispatch(f'hl.dsp.focus({{ workspace = "{target}" }})')
+    tag = TAG + name
+    found = locate(apps, tag, target)
+    open_missing(apps, found, config)
+    missing = [app["name"] for i, app in enumerate(apps) if i not in found]
+    if missing:
+        notify("Didn't open in time: " + ", ".join(missing))
+    if not found:
+        return
+    time.sleep(0.3)
+
+    for i, address in found.items():
+        if not apps[i].get("shared"):
+            dispatch(f'hl.dsp.window.tag({{ tag = "+{tag}", window = "address:{address}" }})')
+
+    # Clear the workspace: the set goes to staging, anything else tiled to an
+    # empty workspace.
+    ours = set(found.values())
+    used = {w.get("id") for w in query("workspaces")}
+    used |= {tomllib.loads(p.read_text())["workspace"] for p in SETS.glob("*.toml")}
+    spare = next(n for n in range(1, 100) if n not in used)
+    for c in query("clients"):
+        if c["address"] in ours:
+            if c["floating"]:
+                dispatch(f'hl.dsp.window.float({{ action = "off", window = "address:{c["address"]}" }})')
+            move(c["address"], STAGING, False)
+        elif c["workspace"]["name"] == str(target) and not c["floating"]:
+            move(c["address"], spare, False)
+    dispatch(f'hl.dsp.focus({{ workspace = "{target}" }})')
+
+    # Rebuild: the columns first, then the rows inside each one.
+    grid, i = [], 0
+    for column in columns:
+        rows = []
+        for app in column["app"]:
+            if i in found:
+                rows.append((found[i], app.get("height", 1)))
+            i += 1
+        if rows:
+            grid.append((column.get("width", 1), rows))
+
+    move(grid[0][1][0][0], target, True)
+    for n in range(len(grid) - 1):
+        share = grid[n][0] / sum(width for width, _ in grid[n:])
+        split(grid[n][1][0][0], grid[n + 1][1][0][0], "r", share, target)
+    for _, rows in grid:
+        for n in range(len(rows) - 1):
+            share = rows[n][1] / sum(height for _, height in rows[n:])
+            split(rows[n][0], rows[n + 1][0], "d", share, target)
+    focus(grid[0][1][0][0])
+
+
+if __name__ == "__main__":
+    main()

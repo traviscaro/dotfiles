@@ -1,13 +1,13 @@
-# Install git to be able to even pull the repo
-winget install Git.Git
+# Step 1 on a new Windows machine: git + GitHub CLI, then clone this repo.
+winget install --id Git.Git -e
+winget install --id GitHub.cli -e
 
-# Setup ssh keys
-ssh-keygen
+# Reload PATH so git and gh are usable in this session
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 
-# Output the generated ssh key to the console to manually copy to Github in order to pull this dotfiles repo
-Write-Output "Copy the following ssh key to your Github account to access and download the dotfiles repo."
-Get-Content ./ssh/id_rsa.pub
+gh auth login
 
-Write-Output "\n\n"
-Write-Output "Then run the following command:"
-Write-Output "git clone git@github.com:traviscaro/dotfiles.git ~/.dotfiles"
+Write-Output "`nThen run:"
+Write-Output "  git clone https://github.com/traviscaro/dotfiles.git `$HOME\.dotfiles"
+Write-Output "  ~\.dotfiles\windows\install-apps.ps1"
+Write-Output "  ~\.dotfiles\windows\copy-config.ps1"
