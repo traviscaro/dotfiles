@@ -157,7 +157,7 @@ def main():
     ours = set(found.values())
     used = {w.get("id") for w in query("workspaces")}
     used |= {tomllib.loads(p.read_text())["workspace"] for p in SETS.glob("*.toml")}
-    spare = next(n for n in range(1, 100) if n not in used)
+    spare = next(n for n in range(2, 100) if n not in used)
     for c in query("clients"):
         if c["address"] in ours:
             if c["floating"]:

@@ -1,5 +1,5 @@
-# Daily set: email, calendar, to-do list, notes.
-# Run with: workspace-set daily   (Super+D, and at login)
+# Daily set: email, calendar, to-do list, Claude Duet.
+# Run with: workspace-set daily   (at login, or pick it with Super+Alt+W)
 #
 # Columns go left to right, apps in a column go top to bottom.
 # width / height are relative shares. class / title are regexes used to find a
@@ -30,11 +30,7 @@ class = '^chrome-ticktick\.com__'
 launch = ["omarchy-launch-webapp", "https://ticktick.com"]
 height = 50
 [[column.app]]
-name = "Today's note"
-class = '^omawrite$'
-# Today's note; %Y-%m-%d is filled in with the date.
-title = '^%Y-%m-%d\.md'
-launch = ["today-note"]
-# One window only: two editors on the same file could overwrite each other.
-shared = true
+name = "Claude Duet"
+class = '^chrome-claude\.ai__duet'
+launch = ["omarchy-launch-webapp", "https://claude.ai/duet"]
 height = 50

@@ -1,5 +1,5 @@
 # Agents set: four Claude Code sessions, each in its own folder.
-# Run with: workspace-set agents   (or pick it with Super+Alt+D)
+# Run with: workspace-set agents   (or pick it with Super+Alt+W)
 # To change a folder, edit its dir. Each app needs its own --app-id, matching
 # its class, so every session keeps its place.
 workspace = 8

@@ -32,13 +32,5 @@ o.rebind("SUPER + SHIFT + " .. require("default.hypr.keyboard").key("SLASH"), "P
 -- Replace SUPER+SHIFT+W (was: Omawrite with an empty document) with today's note in ~/Projects/notebook.
 o.rebind("SUPER + SHIFT + W", "Notes", os.getenv("HOME") .. "/.local/bin/today-note")
 
--- Daily set: Gmail, Calendar, TickTick and notes on workspace 2.
--- Apps and layout are in ~/.config/workspace-sets/daily.toml.
-o.bind("SUPER + D", "Daily workspace", os.getenv("HOME") .. "/.local/bin/workspace-set daily")
-
--- Work set: Claude, Firefox, Claude Code and a terminal on workspace 3.
--- Apps and layout are in ~/.config/workspace-sets/work.toml.
-o.bind("SUPER + SHIFT + D", "Work workspace", os.getenv("HOME") .. "/.local/bin/workspace-set work")
-
 -- Pick a workspace set from a pop-up. Lists every file in ~/.config/workspace-sets.
-o.bind("SUPER + ALT + D", "Workspace sets", os.getenv("HOME") .. "/.local/bin/workspace-set --menu")
+o.bind("SUPER + ALT + W", "Workspace sets", os.getenv("HOME") .. "/.local/bin/workspace-set --menu")

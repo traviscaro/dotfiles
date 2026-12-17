@@ -1,5 +1,5 @@
 # Build set: editor, Claude Code above a terminal, app preview.
-# Run with: workspace-set build   (or pick it with Super+Alt+D)
+# Run with: workspace-set build   (or pick it with Super+Alt+W)
 # See daily.toml for what each setting means.
 workspace = 5
 # Folder the editor, Claude Code and terminal open in.

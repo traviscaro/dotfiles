@@ -1,5 +1,5 @@
 # Gaming set: Steam and Discord. Games open on top, or fullscreen.
-# Run with: workspace-set gaming   (or pick it with Super+Alt+D)
+# Run with: workspace-set gaming   (or pick it with Super+Alt+W)
 # See daily.toml for what each setting means.
 workspace = 4
 # Seconds to wait for windows. Steam is slow to start, more so when it updates.

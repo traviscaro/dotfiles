@@ -1,5 +1,5 @@
 # Work set: Claude, Firefox, Claude Code above a terminal.
-# Run with: workspace-set work   (Super+Shift+D)
+# Run with: workspace-set work   (or pick it with Super+Alt+W)
 # See daily.toml for what each setting means.
 workspace = 3
 
